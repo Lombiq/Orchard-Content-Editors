@@ -92,7 +92,7 @@ public sealed class ContentItemAsyncEditorApiController : Controller
     private static AsyncEditorContext<ContentItem> PopulateContext(
         RenderAsyncEditorRequest request,
         ContentItem contentItem,
-        string editorGroup = null) =>
+        string? editorGroup = null) =>
         new()
         {
             Content = contentItem,
@@ -103,9 +103,9 @@ public sealed class ContentItemAsyncEditorApiController : Controller
     private async Task<ViewResult> AsyncEditorResultAsync(
         AsyncEditorContext<ContentItem> context,
         IAsyncEditorProvider<ContentItem> provider,
-        string editorGroup = null,
-        string renderedEditor = null,
-        string message = null)
+        string? editorGroup = null,
+        string? renderedEditor = null,
+        string? message = null)
     {
         renderedEditor ??= await provider.RenderEditorAsync(context);
         var editorGroups = await provider.DescribeEditorGroupsAsync();

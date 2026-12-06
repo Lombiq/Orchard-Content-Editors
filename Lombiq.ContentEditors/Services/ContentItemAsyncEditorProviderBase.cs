@@ -136,8 +136,8 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
         string name,
         string displayText,
         bool isPublishGroup = false,
-        Func<AsyncEditorContext<ContentItem>, ValueTask<bool>> isAccessibleFactory = null,
-        Func<AsyncEditorContext<ContentItem>, ValueTask<bool>> isFilledFactory = null) =>
+        Func<AsyncEditorContext<ContentItem>, ValueTask<bool>>? isAccessibleFactory = null,
+        Func<AsyncEditorContext<ContentItem>, ValueTask<bool>>? isFilledFactory = null) =>
         new()
         {
             Name = name,
@@ -157,7 +157,7 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
         editorShape.Metadata.Alternates.Add($"AsyncEditor_Content__{context.AsyncEditorId}__{context.EditorGroup}");
     }
 
-    private AsyncEditorUpdateResult CreateUpdateResult(IShape editorShape, ModelStateDictionary modelState, string message = null) =>
+    private AsyncEditorUpdateResult CreateUpdateResult(IShape editorShape, ModelStateDictionary modelState, string? message = null) =>
         new()
         {
             ModelState = modelState,
