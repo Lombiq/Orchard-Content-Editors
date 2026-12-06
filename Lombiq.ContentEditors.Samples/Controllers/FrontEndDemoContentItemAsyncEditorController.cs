@@ -23,7 +23,7 @@ public sealed class FrontEndDemoContentItemAsyncEditorController : Controller
 
     [HttpGet("{contentItemId?}")]
     [ScriptUnsafeEval]
-    public async Task<IActionResult> Index(string contentItemId)
+    public async Task<IActionResult> Index(string? contentItemId)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
 

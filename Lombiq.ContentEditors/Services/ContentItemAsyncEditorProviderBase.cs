@@ -133,7 +133,7 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
         Task.FromResult(context.Content.IsEditorGroupFilled(context.AsyncEditorId, editorGroup));
 
     protected virtual AsyncEditorGroupDescriptor<ContentItem> DescribeEditorGroup(
-        string name,
+        string? name,
         string displayText,
         bool isPublishGroup = false,
         Func<AsyncEditorContext<ContentItem>, ValueTask<bool>>? isAccessibleFactory = null,
