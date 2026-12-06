@@ -2,7 +2,7 @@ namespace Lombiq.ContentEditors.ViewModels;
 
 public class ContentItemAsyncEditorViewModel
 {
-    public string ProviderName { get; set; }
-    public string ContentType { get; set; }
-    public string ContentItemId { get; set; }
+    public required string ProviderName { get; set; }
+    public required string ContentType { get; set; }
+    public required string ContentItemId { get; set; }
 }
