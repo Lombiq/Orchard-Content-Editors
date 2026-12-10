@@ -44,13 +44,12 @@ public static class AsyncEditorProviderExtensions
         where T : class
     {
         var groupDescriptor = (await provider.DescribeEditorGroupsAsync())
-            ?.FirstOrDefault(descriptor => descriptor.Name == context.EditorGroup);
+            .FirstOrDefault(descriptor => descriptor.Name == context.EditorGroup);
 
-        if (groupDescriptor == null) return false;
-        return groupDescriptor.IsAccessibleAsync is { } isAccessibleAsync && await isAccessibleAsync(context);
+        return groupDescriptor is { IsAccessibleAsync: { } isAccessibleAsync } && await isAccessibleAsync(context);
     }
 
     public static async Task<IEnumerable<string>> GetAllEditorGroupsAsync<T>(this IAsyncEditorProvider<T> provider)
         where T : class =>
-        (await provider.DescribeEditorGroupsAsync()).Select(descriptor => descriptor.Name);
+        (await provider.DescribeEditorGroupsAsync()).SelectWhere(descriptor => descriptor.Name);
 }
