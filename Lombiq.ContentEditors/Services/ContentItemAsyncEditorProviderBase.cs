@@ -46,17 +46,17 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
 
     public abstract Task<IEnumerable<AsyncEditorGroupDescriptor<ContentItem>>> DescribeEditorGroupsAsync();
 
-    protected virtual bool CanHandleContentType(string contentType) => true;
+    protected virtual bool CanHandleContentType(string? contentType) => true;
 
     protected virtual async Task<bool> CanRenderEditorGroupAsync(AsyncEditorContext<ContentItem> context, string editorGroup)
     {
-        if (!CanHandleContentType(context.Content.ContentType)) return false;
+        if (!CanHandleContentType(context.Content?.ContentType)) return false;
 
         if (!await AuthorizeEditorGroupAsync(context)) return false;
 
         var descriptors = (await DescribeEditorGroupsAsync()).Select(descriptor => descriptor.Name).ToList();
         var previousIndex = descriptors.IndexOf(editorGroup ?? context.EditorGroup) - 1;
-        return previousIndex < 0 || context.Content.IsEditorGroupFilled(context.AsyncEditorId, descriptors[previousIndex]);
+        return previousIndex < 0 || context.Content?.IsEditorGroupFilled(context.AsyncEditorId, descriptors[previousIndex]) == true;
     }
 
     public virtual async Task<string> RenderEditorAsync(AsyncEditorContext<ContentItem> context)
@@ -109,7 +109,7 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
     }
 
     protected virtual Task<bool> AuthorizeEditorGroupAsync(AsyncEditorContext<ContentItem> context) =>
-        _authorizationService.AuthorizeAsync(_hca.HttpContext.User, CommonPermissions.EditContent, context.Content);
+        _authorizationService.AuthorizeAsync(_hca.HttpContext?.User, CommonPermissions.EditContent, context.Content);
 
     protected virtual async Task<string> WrapAndRenderShapeAsync(IShape editorShape)
     {
