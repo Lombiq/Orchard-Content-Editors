@@ -36,8 +36,6 @@ public sealed class ContentItemAsyncEditorApiController : Controller
         if (provider == null) return NotFound();
 
         var item = await _contentManager.GetOrCreateAsync(request.ContentId, request.ContentType, VersionOptions.Latest);
-        if (item == null) return NotFound();
-
         var context = PopulateContext(request, item);
         if (!await provider.CanRenderEditorGroupAsync(context)) return NotFound();
 
@@ -54,7 +52,6 @@ public sealed class ContentItemAsyncEditorApiController : Controller
             if (provider == null) return Fail($"Couldn't get the provider \"{request.ProviderName}\".");
 
             var item = await _contentManager.GetOrCreateAsync(request.ContentId, request.ContentType, VersionOptions.Latest);
-            if (item == null) return Fail($"Couldn't find the content item \"{request.ContentId}\".");
 
             var context = PopulateContext(request, item);
             if (!await provider.CanRenderEditorGroupAsync(context))
@@ -70,7 +67,7 @@ public sealed class ContentItemAsyncEditorApiController : Controller
                 return await AsyncEditorResultAsync(
                     context,
                     provider,
-                    renderedEditor: await result.RenderedEditorShapeFactory(),
+                    renderedEditor: result.RenderedEditorShapeFactory is { } factory ? await factory() : null,
                     message: result.Message);
             }
 
@@ -86,7 +83,7 @@ public sealed class ContentItemAsyncEditorApiController : Controller
         }
     }
 
-    private IAsyncEditorProvider<ContentItem> GetProvider(string name) =>
+    private IAsyncEditorProvider<ContentItem>? GetProvider(string? name) =>
         _providers.FirstOrDefault(provider => provider.Name == name);
 
     private static AsyncEditorContext<ContentItem> PopulateContext(
@@ -114,15 +111,15 @@ public sealed class ContentItemAsyncEditorApiController : Controller
         // the validation summary wouldn't be rendered otherwise. Adding the validation summary HTML in the view.
         return View("Result", new RenderedAsyncEditorGroupRequest
         {
-            ContentId = !context.Content.IsNew() ? context.Content.ContentItemId : null,
+            ContentId = context.Content?.IsNew() == false ? context.Content.ContentItemId : null,
             EditorGroup = editorGroup ?? context.EditorGroup,
             EditorGroups = await Task.WhenAll(editorGroups.Select(async group => new AsyncEditorGroupRequest
             {
                 Name = group.Name,
                 DisplayText = group.DisplayText,
                 IsPublishGroup = group.IsPublishGroup,
-                IsAccessible = await group.IsAccessibleAsync(context),
-                IsFilled = await group.IsFilledAsync(context),
+                IsAccessible = group.IsAccessibleAsync is { } isAccessibleAsync && await isAccessibleAsync(context),
+                IsFilled = group.IsFilledAsync is { } isFilledAsync && await isFilledAsync(context),
             })),
             EditorHtml = renderedEditor,
             Message = message,

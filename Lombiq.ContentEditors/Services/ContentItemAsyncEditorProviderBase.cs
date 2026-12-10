@@ -48,7 +48,7 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
 
     protected virtual bool CanHandleContentType(string? contentType) => true;
 
-    protected virtual async Task<bool> CanRenderEditorGroupAsync(AsyncEditorContext<ContentItem> context, string editorGroup)
+    protected virtual async Task<bool> CanRenderEditorGroupAsync(AsyncEditorContext<ContentItem> context, string? editorGroup)
     {
         if (!CanHandleContentType(context.Content?.ContentType)) return false;
 
@@ -66,7 +66,7 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
         var editorShape = await _contentItemDisplayManager.BuildEditorAsync(
             context.Content,
             _updateModelAccessor.ModelUpdater,
-            context.Content.IsNew(),
+            context.Content?.IsNew() != false,
             context.EditorGroup);
 
         AddEditorShapeAlternates(context, editorShape);
@@ -81,7 +81,7 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
         var editorShape = await _contentItemDisplayManager.UpdateEditorAsync(
             context.Content,
             _updateModelAccessor.ModelUpdater,
-            context.Content.IsNew(),
+            context.Content?.IsNew() != false,
             context.EditorGroup);
 
         AddEditorShapeAlternates(context, editorShape);

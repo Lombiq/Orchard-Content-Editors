@@ -15,7 +15,7 @@ public interface IAsyncEditorProvider<T>
     /// <summary>
     /// Gets the technical name of the async editor.
     /// </summary>
-    string Name { get; }
+    string? Name { get; }
 
     /// <summary>
     /// Provides information about the editor groups.
@@ -47,7 +47,7 @@ public static class AsyncEditorProviderExtensions
             ?.FirstOrDefault(descriptor => descriptor.Name == context.EditorGroup);
 
         if (groupDescriptor == null) return false;
-        return await groupDescriptor.IsAccessibleAsync(context);
+        return groupDescriptor.IsAccessibleAsync is { } isAccessibleAsync && await isAccessibleAsync(context);
     }
 
     public static async Task<IEnumerable<string>> GetAllEditorGroupsAsync<T>(this IAsyncEditorProvider<T> provider)
