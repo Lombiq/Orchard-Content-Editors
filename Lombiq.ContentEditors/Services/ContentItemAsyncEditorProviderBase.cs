@@ -77,11 +77,12 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
     public virtual async Task<AsyncEditorUpdateResult> UpdateEditorAsync(AsyncEditorContext<ContentItem> context)
     {
         await ThrowIfGroupIsInvalidAsync(context);
+        var content = context.Content ?? throw new InvalidOperationException("The requested editor group has no content item.");
 
         var editorShape = await _contentItemDisplayManager.UpdateEditorAsync(
-            context.Content,
+            content,
             _updateModelAccessor.ModelUpdater,
-            context.Content?.IsNew() != false,
+            content.IsNew(),
             context.EditorGroup);
 
         AddEditorShapeAlternates(context, editorShape);
@@ -91,16 +92,16 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
             return CreateUpdateResult(editorShape, _updateModelAccessor.ModelUpdater.ModelState);
         }
 
-        context.Content.SetFilledEditorGroup(context.AsyncEditorId, context.EditorGroup);
+        content.SetFilledEditorGroup(context.AsyncEditorId, context.EditorGroup);
 
-        await _contentManager.CreateOrUpdateAsync(context.Content);
+        await _contentManager.CreateOrUpdateAsync(content);
 
         if (!(await DescribeEditorGroupsAsync()).First(group => group.Name == context.EditorGroup).IsPublishGroup)
         {
             return CreateUpdateResult(editorShape, _updateModelAccessor.ModelUpdater.ModelState);
         }
 
-        await _contentManager.PublishAsync(context.Content);
+        await _contentManager.PublishAsync(content);
 
         return CreateUpdateResult(
             editorShape,
@@ -129,7 +130,7 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
         }
     }
 
-    protected Task<bool> IsEditorGroupFilledAsync(AsyncEditorContext<ContentItem> context, string editorGroup) =>
+    protected Task<bool> IsEditorGroupFilledAsync(AsyncEditorContext<ContentItem> context, string? editorGroup) =>
         Task.FromResult(context.Content.IsEditorGroupFilled(context.AsyncEditorId, editorGroup));
 
     protected virtual AsyncEditorGroupDescriptor<ContentItem> DescribeEditorGroup(

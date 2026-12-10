@@ -7,8 +7,10 @@ namespace Lombiq.ContentEditors.Extensions;
 
 public static class ContentExtensions
 {
-    public static void SetFilledEditorGroup(this IContent content, string asyncEditorId, string editorGroup)
+    public static void SetFilledEditorGroup(this IContent? content, string? asyncEditorId, string? editorGroup)
     {
+        if (content is null || string.IsNullOrEmpty(asyncEditorId) || string.IsNullOrEmpty(editorGroup)) return;
+
         var part = content.GetOrWeldAsyncEditorPart();
         part.FilledEditorGroups.AddToList(asyncEditorId, editorGroup);
         content.Apply(part);
