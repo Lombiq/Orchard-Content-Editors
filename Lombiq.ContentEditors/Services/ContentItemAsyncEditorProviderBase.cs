@@ -46,17 +46,17 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
 
     public abstract Task<IEnumerable<AsyncEditorGroupDescriptor<ContentItem>>> DescribeEditorGroupsAsync();
 
-    protected virtual bool CanHandleContentType(string contentType) => true;
+    protected virtual bool CanHandleContentType(string? contentType) => true;
 
-    protected virtual async Task<bool> CanRenderEditorGroupAsync(AsyncEditorContext<ContentItem> context, string editorGroup)
+    protected virtual async Task<bool> CanRenderEditorGroupAsync(AsyncEditorContext<ContentItem> context, string? editorGroup)
     {
-        if (!CanHandleContentType(context.Content.ContentType)) return false;
+        if (!CanHandleContentType(context.Content?.ContentType)) return false;
 
         if (!await AuthorizeEditorGroupAsync(context)) return false;
 
         var descriptors = (await DescribeEditorGroupsAsync()).Select(descriptor => descriptor.Name).ToList();
         var previousIndex = descriptors.IndexOf(editorGroup ?? context.EditorGroup) - 1;
-        return previousIndex < 0 || context.Content.IsEditorGroupFilled(context.AsyncEditorId, descriptors[previousIndex]);
+        return previousIndex < 0 || context.Content?.IsEditorGroupFilled(context.AsyncEditorId, descriptors[previousIndex]) == true;
     }
 
     public virtual async Task<string> RenderEditorAsync(AsyncEditorContext<ContentItem> context)
@@ -66,7 +66,7 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
         var editorShape = await _contentItemDisplayManager.BuildEditorAsync(
             context.Content,
             _updateModelAccessor.ModelUpdater,
-            context.Content.IsNew(),
+            context.Content?.IsNew() != false,
             context.EditorGroup);
 
         AddEditorShapeAlternates(context, editorShape);
@@ -77,11 +77,12 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
     public virtual async Task<AsyncEditorUpdateResult> UpdateEditorAsync(AsyncEditorContext<ContentItem> context)
     {
         await ThrowIfGroupIsInvalidAsync(context);
+        var content = context.Content ?? throw new InvalidOperationException("The requested editor group has no content item.");
 
         var editorShape = await _contentItemDisplayManager.UpdateEditorAsync(
-            context.Content,
+            content,
             _updateModelAccessor.ModelUpdater,
-            context.Content.IsNew(),
+            content.IsNew(),
             context.EditorGroup);
 
         AddEditorShapeAlternates(context, editorShape);
@@ -91,16 +92,16 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
             return CreateUpdateResult(editorShape, _updateModelAccessor.ModelUpdater.ModelState);
         }
 
-        context.Content.SetFilledEditorGroup(context.AsyncEditorId, context.EditorGroup);
+        content.SetFilledEditorGroup(context.AsyncEditorId, context.EditorGroup);
 
-        await _contentManager.CreateOrUpdateAsync(context.Content);
+        await _contentManager.CreateOrUpdateAsync(content);
 
         if (!(await DescribeEditorGroupsAsync()).First(group => group.Name == context.EditorGroup).IsPublishGroup)
         {
             return CreateUpdateResult(editorShape, _updateModelAccessor.ModelUpdater.ModelState);
         }
 
-        await _contentManager.PublishAsync(context.Content);
+        await _contentManager.PublishAsync(content);
 
         return CreateUpdateResult(
             editorShape,
@@ -109,7 +110,7 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
     }
 
     protected virtual Task<bool> AuthorizeEditorGroupAsync(AsyncEditorContext<ContentItem> context) =>
-        _authorizationService.AuthorizeAsync(_hca.HttpContext.User, CommonPermissions.EditContent, context.Content);
+        _authorizationService.AuthorizeAsync(_hca.HttpContext?.User, CommonPermissions.EditContent, context.Content);
 
     protected virtual async Task<string> WrapAndRenderShapeAsync(IShape editorShape)
     {
@@ -129,15 +130,15 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
         }
     }
 
-    protected Task<bool> IsEditorGroupFilledAsync(AsyncEditorContext<ContentItem> context, string editorGroup) =>
+    protected Task<bool> IsEditorGroupFilledAsync(AsyncEditorContext<ContentItem> context, string? editorGroup) =>
         Task.FromResult(context.Content.IsEditorGroupFilled(context.AsyncEditorId, editorGroup));
 
     protected virtual AsyncEditorGroupDescriptor<ContentItem> DescribeEditorGroup(
-        string name,
+        string? name,
         string displayText,
         bool isPublishGroup = false,
-        Func<AsyncEditorContext<ContentItem>, ValueTask<bool>> isAccessibleFactory = null,
-        Func<AsyncEditorContext<ContentItem>, ValueTask<bool>> isFilledFactory = null) =>
+        Func<AsyncEditorContext<ContentItem>, ValueTask<bool>>? isAccessibleFactory = null,
+        Func<AsyncEditorContext<ContentItem>, ValueTask<bool>>? isFilledFactory = null) =>
         new()
         {
             Name = name,
@@ -157,7 +158,7 @@ public abstract class ContentItemAsyncEditorProviderBase<TProvider> : IAsyncEdit
         editorShape.Metadata.Alternates.Add($"AsyncEditor_Content__{context.AsyncEditorId}__{context.EditorGroup}");
     }
 
-    private AsyncEditorUpdateResult CreateUpdateResult(IShape editorShape, ModelStateDictionary modelState, string message = null) =>
+    private AsyncEditorUpdateResult CreateUpdateResult(IShape editorShape, ModelStateDictionary modelState, string? message = null) =>
         new()
         {
             ModelState = modelState,

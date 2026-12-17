@@ -28,9 +28,10 @@ public static class BasicAsyncEditorTestingUITestContextExtensions
         await context.ClickReliablyOnAsync(By.ClassName("asyncEditor__submitAction"));
 
         context.Exists(By.ClassName("asyncEditor__messages"));
-        var errorMessage = context.Get(By.ClassName("asyncEditor__error").Safely());
-        errorMessage?.Text?.ShouldBeNullOrWhiteSpace(errorMessage.GetAttribute("data-error-json"));
-        context.Get(By.ClassName("asyncEditor__message")).Text.Trim().ShouldBe("Editor has been successfully submitted.");
+        var errorElement = context.GetMaybe(By.ClassName("asyncEditor__error").Safely());
+        var errorMessage = errorElement?.GetTextTrimmed();
+        errorMessage.ShouldBeNullOrWhiteSpace(errorElement?.GetAttribute("data-error-json"));
+        context.GetText(By.ClassName("asyncEditor__message")).ShouldBe("Editor has been successfully submitted.");
 
         return context;
     }

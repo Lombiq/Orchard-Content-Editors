@@ -14,7 +14,7 @@ public sealed class ContentItemAsyncEditorController : Controller
 {
     [HttpGet("{providerName}/{contentType}/{contentItemId?}")]
     [ScriptUnsafeEval]
-    public ActionResult Index(string providerName, string contentType, string contentItemId)
+    public ActionResult Index(string providerName, string contentType, string? contentItemId)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
 
