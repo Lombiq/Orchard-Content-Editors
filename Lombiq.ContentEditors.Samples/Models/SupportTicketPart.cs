@@ -7,10 +7,10 @@ namespace Lombiq.ContentEditors.Samples.Models;
 // part shapes placed on async editor groups.
 public class SupportTicketPart : ContentPart
 {
-    public string Name { get; set; }
-    public string Email { get; set; }
-    public string Url { get; set; }
-    public string Description { get; set; }
+    public string? Name { get; set; }
+    public string? Email { get; set; }
+    public string? Url { get; set; }
+    public string? Description { get; set; }
 }
 
 // NEXT STATION: Migrations/SupportTicketMigrations.cs

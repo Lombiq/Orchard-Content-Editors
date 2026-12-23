@@ -17,7 +17,7 @@ public class SupportTicketAsyncEditorProvider : ContentItemAsyncEditorProviderBa
     {
     }
 
-    protected override bool CanHandleContentType(string contentType) => contentType == ContentTypes.SupportTicket;
+    protected override bool CanHandleContentType(string? contentType) => contentType == ContentTypes.SupportTicket;
 
     public override Task<IEnumerable<AsyncEditorGroupDescriptor<ContentItem>>> DescribeEditorGroupsAsync() =>
         Task.FromResult(new[]
